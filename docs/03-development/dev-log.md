@@ -28,3 +28,21 @@
 ### 확인 결과
 - kmemleak: `/sys/kernel/debug/kmemleak` 존재, 부팅 시 스캔 스레드 시작
 - ftrace: available_tracers = `function_graph function nop`
+
+---
+
+## 2026-11-30 · 3-1 드라이버 골격 + blackbox_uapi.h
+
+### 결정
+- `driver/Makefile` 기본값을 Buildroot 크로스 빌드로 고정 (`BR_DIR`, `KDIR`, `CROSS` 는 `?=` 로 덮어쓰기 가능)
+  - 이유: `make -C driver` 한 번으로 ARM 빌드, env.sh source 를 잊어 호스트용으로 빌드되는 실수 방지
+- `struct bb_status` 끝에 `__u32 reserved` 추가 (interface-spec v0.2)
+  - 이유: `__u64` 정렬로 생기는 끝 4 bytes 암묵적 패딩이 copy_to_user 시 커널 스택 내용을 노출할 수 있음. 명시하면 0 초기화가 확실하고 32/64비트 간 레이아웃이 같음
+- uapi 구조체 크기는 `BUILD_BUG_ON` (커널) 으로 고정: 6 / 408 / 40
+- `platform_device_register_simple(..., PLATFORM_DEVID_NONE, ...)` → sysfs 경로가 명세대로 `/sys/devices/platform/blackbox/`
+- 내부 헤더 `blackbox.h` 추가 (architecture v0.2)
+
+### 확인 결과
+- `make -C driver W=1`: 경고 0, `blackbox.ko` = ARM aarch64, vermagic 6.12.27
+- uapi 헤더를 호스트 gcc · aarch64 gcc 로 유저공간 컴파일 (`-Wall -Wextra -Werror`, `_Static_assert` 크기 검사) 통과
+- 막힌 문제 없음
