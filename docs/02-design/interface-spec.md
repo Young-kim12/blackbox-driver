@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | 0.1 |
+| 문서 버전 | 0.2 |
 | 공유 헤더 | driver/blackbox_uapi.h (사용자 앱과 공유) |
 | 단위 | 가속도 mg (1g = 1000mg), 시간 ms / ns |
 
@@ -17,10 +17,14 @@
 
 ```c
 #include <linux/types.h>
+#include <linux/ioctl.h>
 
 #define BB_PRE_SAMPLES   32
 #define BB_POST_SAMPLES  32
 #define BB_EVENT_SAMPLES (BB_PRE_SAMPLES + BB_POST_SAMPLES)
+
+#define BB_TRIG_AUTO     0  /* trigger_src: 자동 감지 */
+#define BB_TRIG_MANUAL   1  /* trigger_src: 수동 (ioctl TRIGGER) */
 
 /* 샘플 1개 (6 bytes) */
 struct bb_sample {
@@ -50,9 +54,12 @@ struct bb_status {
     __u32 threshold_mg;
     __u32 consec_count;
     __u32 sample_period_ms;
+    __u32 reserved;         /* 명시적 패딩, 항상 0 */
 };
 ```
 
+- `struct bb_status` 크기는 40 bytes 로 고정한다. 끝의 `reserved` 는 암묵적 패딩(4 bytes)을 명시한 것으로, 커널은 항상 0 으로 채워 복사한다 (커널 스택 메모리 노출 방지)
+- 구조체 크기: `bb_sample` 6, `bb_event` 408, `bb_status` 40 bytes (드라이버에서 BUILD_BUG_ON 으로 검사)
 - 사용자/커널 공유 구조체는 `__u32` 등 고정 크기 타입만 사용한다
 - 샘플 값 범위: -32768 ~ 32767 mg (약 ±32g)
 
@@ -139,3 +146,4 @@ ioctl(fd, BB_IOC_TRIGGER);
 | 버전 | 날짜 | 변경 내용 | 사유 |
 |---|---|---|---|
 | 0.1 | 2026-11-29 | 초안 작성 | - |
+| 0.2 | 2026-11-30 | `struct bb_status` 끝에 `__u32 reserved` 추가 (크기 40 고정), `BB_TRIG_AUTO/MANUAL` 상수 명시 | 암묵적 패딩 제거 → 커널 메모리 노출 방지·레이아웃 고정, trigger_src 값에 이름 부여 |
