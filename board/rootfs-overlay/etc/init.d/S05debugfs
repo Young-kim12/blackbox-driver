@@ -1,0 +1,9 @@
+#!/bin/sh
+# 부팅 시 debugfs, tracefs 자동 마운트 (ftrace·kmemleak 사용)
+case "$1" in
+  start)
+    mount -t debugfs none /sys/kernel/debug
+    mount -t tracefs none /sys/kernel/tracing
+    echo "debugfs/tracefs mounted"
+    ;;
+esac

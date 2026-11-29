@@ -1,0 +1,6 @@
+#!/bin/sh
+# 개발 PC(10.0.2.2)의 scripts/serve.sh 에서 최신 모듈·앱을 /tmp 로 받음
+cd /tmp || exit 1
+rm -f blackbox.ko bbapp
+wget -q http://10.0.2.2:8000/driver/blackbox.ko && echo "blackbox.ko OK"
+wget -q http://10.0.2.2:8000/app/bbapp && chmod +x bbapp && echo "bbapp OK"
