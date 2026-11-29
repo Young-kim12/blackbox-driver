@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | 0.1 |
+| 문서 버전 | 0.2 |
 | 목적 | 드라이버에서 실제로 자주 발생하는 결함 유형을 재현하고, 도구로 추적·수정하는 과정을 기록한다 |
 
 ## 1. 방식
@@ -20,7 +20,7 @@
 | ID | 관련 요구사항 | 증상 | 결함 원인 | 추적 포인트 | 수정 |
 |---|---|---|---|---|---|
 | D-01 | NFR-01 | SMP 2 CPU에서 이벤트 데이터 일부가 깨지거나 샘플 수 불일치 | 링버퍼 인덱스 갱신이 락 밖에서 수행됨 (레이스) | function_graph 로 타이머 콜백과 read 경로가 서로 다른 CPU에서 겹쳐 실행되는 구간 확인 | spin_lock_irqsave 로 보호 |
-| D-02 | NFR-02 | 부하 시 samples_total 이 기대값보다 적음 (주기 밀림) | 타이머 콜백(softirq)에서 이벤트 복사·로그 출력 등 무거운 작업 수행 | function_graph 의 실행 시간(duration)으로 콜백 소요 시간 측정 | 무거운 작업을 workqueue(bottom half)로 분리 |
+| D-02 | NFR-02 | 부하 시 samples_total 이 기대값보다 적음 (주기 밀림) | hrtimer 콜백(하드 인터럽트 컨텍스트)에서 이벤트 복사·로그 출력 등 무거운 작업 수행 | function_graph 의 실행 시간(duration)으로 콜백 소요 시간 측정 | 무거운 작업을 workqueue(bottom half)로 분리 |
 | D-03 | NFR-03 | 이벤트가 생겼는데 read() 가 깨어나지 않음 | wake_up 호출 누락 또는 조건 갱신 전에 wake_up 호출 | sched_wakeup / sched_switch 이벤트로 깨움 신호 부재 확인 | 조건 갱신 후 wake_up_interruptible 호출 |
 
 ### Trace32 (불가 시 QEMU gdbstub + GDB) 사례
@@ -42,10 +42,11 @@
 8. 배운 점
 
 ## 4. 사전 준비
-- 타깃 커널에 ftrace 관련 설정 활성화 필요 (FUNCTION_TRACER, FUNCTION_GRAPH_TRACER, 스케줄러 이벤트) — 2단계에서 Buildroot 커널 설정 변경
+- 타깃 커널에 ftrace 관련 설정 활성화 필요 (FUNCTION_TRACER, FUNCTION_GRAPH_TRACER, 스케줄러 이벤트) — 완료 (configs/linux-debug.config)
 - Trace32 교육용 환경의 QEMU 연결 가능 여부 확인 (scope.md 위험 요소)
 
 ## 5. 변경 이력
 | 버전 | 날짜 | 변경 내용 | 사유 |
 |---|---|---|---|
 | 0.1 | 2026-11-29 | 초안 작성 | - |
+| 0.2 | 2026-11-29 | D-02 실행 컨텍스트 수정, 사전 준비 완료 표시 | 디자인에서 샘플 클럭을 hrtimer 로 결정 (architecture.md 7절) |
