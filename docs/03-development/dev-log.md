@@ -51,3 +51,7 @@
 - 증상: `FATAL ERROR: ... JavaScript heap out of memory` (약 1.9GB 에서 abort, exit 134)
 - 원인: gemini CLI(Node) 기본 힙 한도 초과. 서버 오류(503·한도)가 아닌 클라이언트 측 문제
 - 해결: `NODE_OPTIONS=--max-old-space-size=4096 ./scripts/review.sh` 로 재실행 → 정상 완료
+
+### 결정: platform_driver 에 `.driver.suppress_bind_attrs = true`
+- 문제: `/sys/bus/platform/drivers/blackbox/unbind` 로 remove 가 호출되면 bb_dev 가 해제되지만, 이미 열려 있는 파일은 남아 있어 이후 release(및 다른 fops)에서 해제된 bb_dev 에 접근 가능 (use-after-free)
+- 해결: bind/unbind sysfs 속성을 만들지 않도록 `suppress_bind_attrs = true` 설정. remove 는 모듈 언로드 경로로만 불리고, 이때는 열린 파일이 모듈 참조(fops owner)를 잡고 있어 rmmod 가 거부됨

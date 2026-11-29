@@ -55,6 +55,8 @@ static struct platform_driver bb_driver = {
 	.remove	= bb_remove,
 	.driver	= {
 		.name = BB_DRV_NAME,
+		/* sysfs unbind 로 remove 가 불리면 열린 파일의 release 가 해제된 bb_dev 에 접근 */
+		.suppress_bind_attrs = true,
 	},
 };
 
