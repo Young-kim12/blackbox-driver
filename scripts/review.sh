@@ -5,6 +5,13 @@
 set -e
 cd "$(dirname "$0")/.."
 
+# gemini CLI(Node) 기본 힙(~2GB) 초과로 OOM 종료되는 문제 방지.
+# 사용자가 NODE_OPTIONS 에 힙 크기를 이미 지정했으면 그대로 둔다.
+case " ${NODE_OPTIONS:-} " in
+*--max-old-space-size=*) ;;
+*) export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096" ;;
+esac
+
 BASE=${1:-main}
 MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
