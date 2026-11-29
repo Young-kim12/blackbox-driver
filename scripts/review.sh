@@ -10,6 +10,15 @@ MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 OUT="docs/ai/reviews/${BRANCH//\//-}.md"
 
+if ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+    echo "기준 브랜치 없음: $BASE" >&2
+    exit 1
+fi
+if ! git merge-base "$BASE" HEAD >/dev/null; then
+    echo "공통 조상 없음: $BASE 와 HEAD" >&2
+    exit 1
+fi
+
 DIFF=$(git diff "$BASE"...HEAD)
 if [ -z "$DIFF" ]; then
     echo "리뷰할 변경 없음 ($BASE...HEAD)"
