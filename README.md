@@ -54,5 +54,13 @@ scripts/   QEMU 실행·테스트 스크립트
 
 ## 환경
 - Host: Ubuntu 24.04
-- Target: QEMU (aarch64) → 추후 Raspberry Pi 4B
-- Kernel: (0-4 단계에서 기입)
+- Target: QEMU aarch64 virt (Cortex-A53) → 추후 Raspberry Pi 4B
+- Target Kernel: Linux 6.12.27
+- Toolchain: aarch64-buildroot-linux-gnu-gcc 13.4.0
+- Build System: Buildroot 2025.02.x (qemu_aarch64_virt_defconfig)
+
+## 빠른 시작
+```
+./scripts/run-qemu.sh 2     # ARM 타깃 부팅 (CPU 2개)
+./scripts/serve.sh          # driver/ 공유 (QEMU에서 wget http://10.0.2.2:8000/)
+```
