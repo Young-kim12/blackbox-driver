@@ -46,3 +46,8 @@
 - `make -C driver W=1`: 경고 0, `blackbox.ko` = ARM aarch64, vermagic 6.12.27
 - uapi 헤더를 호스트 gcc · aarch64 gcc 로 유저공간 컴파일 (`-Wall -Wextra -Werror`, `_Static_assert` 크기 검사) 통과
 - 막힌 문제 없음
+
+### 문제: review.sh 실행 시 Gemini CLI 가 OOM 으로 종료
+- 증상: `FATAL ERROR: ... JavaScript heap out of memory` (약 1.9GB 에서 abort, exit 134)
+- 원인: gemini CLI(Node) 기본 힙 한도 초과. 서버 오류(503·한도)가 아닌 클라이언트 측 문제
+- 해결: `NODE_OPTIONS=--max-old-space-size=4096 ./scripts/review.sh` 로 재실행 → 정상 완료
