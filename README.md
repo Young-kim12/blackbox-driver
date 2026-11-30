@@ -10,9 +10,9 @@ userspace에 제공한다. 기획부터 안정화까지 개발 프로세스 전 
 
 | 단계 | 문서 | 상태 |
 |---|---|---|
-| 1. 기획 | [docs/01-planning](docs/01-planning) | ⬜ |
-| 2. 디자인 | [docs/02-design](docs/02-design) | ⬜ |
-| 3. 개발 | [docs/03-development](docs/03-development) | ⬜ |
+| 1. 기획 | [docs/01-planning](docs/01-planning) | ✅ |
+| 2. 디자인 | [docs/02-design](docs/02-design) | ✅ |
+| 3. 개발 | [docs/03-development](docs/03-development) | 🔄 |
 | 4. 테스트 | [docs/04-test](docs/04-test) | ⬜ |
 | 5. 디버깅 | [docs/05-debugging](docs/05-debugging) | ⬜ |
 | 6. 배포 | [docs/06-deploy](docs/06-deploy) | ⬜ |
